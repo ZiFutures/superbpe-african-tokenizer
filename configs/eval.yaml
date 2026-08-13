@@ -1,0 +1,28 @@
+evaluation:
+  fertility:
+    good_result: "< 0.7x BPE baseline"
+    threshold: 0.7
+  bytes_per_token:
+    good_result: "> 1.3x BPE baseline"
+    threshold: 1.3
+  token_count_ratio:
+    good_result: "< 0.80"
+    threshold: 0.80
+  morpheme_boundary_alignment:
+    good_result: "> 0.60"
+    threshold: 0.60
+    gold_data_path: "data/eval/{lang}_morphemes.txt"
+  downstream:
+    ner:
+      dataset: "masakhane/masakhaner2"
+      languages: ["sw", "yo", "ig", "ha", "zu"]
+    sentiment:
+      dataset: "afrisenti"
+      languages: ["sw", "yo", "ha", "am"]
+    translation:
+      dataset: "facebook/flores"
+      metric: "chrF"
+      languages: ["sw", "zu", "yo", "ig", "ha", "am", "so", "wo"]
+  logging:
+    wandb_project: "superbpe-african"
+    output_dir: "outputs/results/"

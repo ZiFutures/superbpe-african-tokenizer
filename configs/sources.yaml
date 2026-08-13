@@ -1,0 +1,33 @@
+sources:
+  cc100:
+    type: url
+    base_url: "http://data.statmt.org/cc-100/{lang}.txt.xz"
+    priority: 1                    # primary source for all 8 languages
+  masakhane:
+    type: huggingface
+    dataset: "masakhane/masakhaner2"
+    priority: 2                    # NLP community annotated data
+  wikipedia:
+    type: huggingface
+    dataset: "wikipedia"
+    priority: 2
+  opus:
+    type: huggingface
+    dataset: "Helsinki-NLP/opus-100"
+    priority: 3                    # parallel corpora, monolingual side used
+  flores:
+    type: huggingface
+    dataset: "facebook/flores"
+    priority: 4                    # small, high-quality, used to supplement eval + training
+  jw300:
+    type: huggingface
+    dataset: "opus_jw300"
+    priority: 3
+  afrolm:
+    type: huggingface
+    dataset: "castorini/afriberta-corpus"
+    priority: 3                    # broad African-language pretraining corpus
+  supplementary:
+    type: manual
+    description: "Per-language fallback text (e.g. public-domain religious texts) used only when min_corpus_tokens is not met"
+    priority: 8                    # lowest priority, used only as a gap-filler

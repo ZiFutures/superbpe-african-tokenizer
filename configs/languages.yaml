@@ -1,0 +1,57 @@
+languages:
+  sw:                          # Swahili
+    name: Swahili
+    family: Bantu
+    script: latin
+    morphology_module: bantu
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  zu:                          # Zulu
+    name: Zulu
+    family: Bantu
+    script: latin
+    morphology_module: bantu
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  yo:                          # Yoruba
+    name: Yoruba
+    family: Niger-Congo
+    script: latin_tonal
+    morphology_module: niger_congo
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  ig:                          # Igbo
+    name: Igbo
+    family: Niger-Congo
+    script: latin_tonal
+    morphology_module: niger_congo
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  ha:                          # Hausa
+    name: Hausa
+    family: Afro-Asiatic
+    script: latin
+    morphology_module: afroasiatic
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  am:                          # Amharic
+    name: Amharic
+    family: Afro-Asiatic
+    script: ethiopic
+    morphology_module: afroasiatic
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  so:                          # Somali
+    name: Somali
+    family: Cushitic
+    script: latin
+    morphology_module: cushitic
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  wo:                          # Wolof
+    name: Wolof
+    family: Atlantic-Congo
+    script: latin
+    morphology_module: atlantic_congo
+    min_corpus_tokens: 200000
+    test_split_tokens: 20000

@@ -1,0 +1,32 @@
+name: superbpe
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+    - tokenizers==0.19.1          # HuggingFace Rust tokenizers
+    - transformers==4.44.0        # HuggingFace model hub access
+    - datasets==2.20.0            # HuggingFace datasets library
+    - sentencepiece==0.2.0        # SentencePiece baseline comparison
+    - pydantic==2.7.0             # data schema validation
+    - dvc==3.50.0                 # data version control
+    - dvc-s3==3.1.0               # DVC remote storage (S3/GCS)
+    - wandb==0.17.0               # experiment tracking
+    - pandas==2.2.0               # data manipulation
+    - numpy==1.26.0               # numerical operations
+    - sacrebleu==2.4.2            # BLEU / chrF for MT evaluation
+    - seqeval==1.2.2              # NER F1 scoring
+    - scikit-learn==1.5.0         # general ML utilities
+    - requests==2.32.0            # HTTP downloads
+    - tqdm==4.66.0                # progress bars
+    - unicodedata2==15.1.0        # Unicode normalization
+    - langdetect==1.0.9           # language identification for QA
+    - pytest==8.2.0               # test runner
+    - black==24.4.0               # code formatter
+    - fastapi==0.111.0            # REST API for deployment
+    - uvicorn==0.30.0             # ASGI server
+    - datasketch==1.6.5           # MinHash / LSH deduplication (Section 5.4)
+    - huggingface_hub==0.24.0     # HuggingFace Hub upload (Section 10.3)
+    - pyyaml==6.0.1                # YAML config loading

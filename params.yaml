@@ -1,0 +1,20 @@
+tokenizer:
+  vocab_size: 50000             # vocabulary size for all tokenizers
+  min_frequency: 2              # minimum token pair frequency to merge
+  special_tokens:
+    - "<PAD>"                  # padding token
+    - "<UNK>"                  # unknown token
+    - "<BOS>"                  # beginning of sequence
+    - "<EOS>"                  # end of sequence
+
+superbpe:
+  transition_point: 40000       # t: vocab size at which Stage 1 ends
+  max_superword_words: 4        # maximum whitespace-delimited words per token
+  colon_space_guard: true       # prevent tokens containing ": "
+  digit_grouping: 3             # group digits in blocks of 3 from right
+
+corpus:
+  train_fraction: 0.85
+  val_fraction: 0.05
+  test_fraction: 0.10
+  shuffle_seed: 42

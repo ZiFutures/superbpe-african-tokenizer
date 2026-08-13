@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+
+# Data & outputs (tracked by DVC instead, not Git)
+data/raw/*
+!data/raw/*/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/corpus/*
+!data/corpus/.gitkeep
+outputs/tokenizers/*
+!outputs/tokenizers/*/.gitkeep
+outputs/results/*
+!outputs/results/.gitkeep
+
+# Secrets / credentials
+.env
+*.key
+
+# OS / editor
+.DS_Store
+.vscode/
+*.swp
