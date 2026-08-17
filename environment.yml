@@ -19,7 +19,7 @@ dependencies:
     - sacrebleu==2.4.2            # BLEU / chrF for MT evaluation
     - seqeval==1.2.2              # NER F1 scoring
     - scikit-learn==1.5.0         # general ML utilities
-    - requests==2.32.0            # HTTP downloads
+    - requests>=2.32.2            # HTTP downloads (loosened to satisfy datasets>=2.32.2)
     - tqdm==4.66.0                # progress bars
     - unicodedata2==15.1.0        # Unicode normalization
     - langdetect==1.0.9           # language identification for QA
