@@ -1,0 +1,121 @@
+"""
+scripts/02_preprocess.py
+
+Stage 2 entry point. Runs the 9-step order of operations from Section 5.1
+of the technical document against the raw corpus built by Stage 1, and
+writes data/processed/{lang}/{train,val,test}.jsonl.
+
+Usage: python scripts/02_preprocess.py --lang sw
+"""
+
+import argparse
+import json
+import sys
+import yaml
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+
+from superbpe.data.schema import CorpusDocument
+from superbpe.preprocessing.normalize import normalize_unicode, validate_yoruba_diacritics
+from superbpe.preprocessing.filter import passes_language_id_check, compute_quality_score, passes_quality_filter
+from superbpe.preprocessing.dedup import deduplicate_stream
+from superbpe.preprocessing.splitter import split_documents
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_raw_documents(path: Path):
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            yield CorpusDocument(**json.loads(line))
+
+
+def preprocess(lang: str):
+    params = yaml.safe_load(open(PROJECT_ROOT / 'params.yaml', encoding='utf-8'))
+    lang_cfg = yaml.safe_load(open(PROJECT_ROOT / 'configs' / 'languages.yaml', encoding='utf-8'))['languages']
+    if lang not in lang_cfg:
+        raise ValueError(f"'{lang}' not found in configs/languages.yaml")
+
+    raw_path = PROJECT_ROOT / 'data' / 'corpus' / f'{lang}_corpus.jsonl'
+    counts = {'raw': 0, 'lang_id_failed': 0, 'length_failed': 0, 'diacritic_failed': 0,
+              'quality_failed': 0, 'kept_before_dedup': 0, 'deduped_out': 0}
+
+    def cleaned_stream():
+        for doc in load_raw_documents(raw_path):
+            counts['raw'] += 1
+
+            # Steps 1-2: Unicode + whitespace normalization
+            doc.text = normalize_unicode(doc.text, doc.script)
+            doc.char_count = len(doc.text)
+            doc.word_count = len(doc.text.split())
+
+            # Step 3: language identification check
+            if not passes_language_id_check(doc.text, lang):
+                counts['lang_id_failed'] += 1
+                continue
+
+            # Step 4: length filter
+            if doc.char_count < 50 or doc.char_count > 50000:
+                counts['length_failed'] += 1
+                continue
+
+            # Step 5: script-specific diacritic validation (Yoruba, Igbo only)
+            if lang in ('yo', 'ig') and not validate_yoruba_diacritics(doc.text):
+                counts['diacritic_failed'] += 1
+                continue
+
+            # Steps 6-7: quality scoring + filter
+            doc.quality_score = compute_quality_score(doc.text, lang)
+            if not passes_quality_filter(doc, lang_cfg[lang]):
+                counts['quality_failed'] += 1
+                continue
+
+            counts['kept_before_dedup'] += 1
+            yield doc
+
+    # Step 8: MinHash deduplication (streamed, so memory stays bounded)
+    deduped = list(deduplicate_stream(cleaned_stream()))
+    counts['deduped_out'] = counts['kept_before_dedup'] - len(deduped)
+
+    # Step 9: train/val/test split
+    corpus_cfg = params['corpus']
+    train, val, test = split_documents(
+        deduped,
+        train_fraction=corpus_cfg['train_fraction'],
+        val_fraction=corpus_cfg['val_fraction'],
+        test_fraction=corpus_cfg['test_fraction'],
+        shuffle_seed=corpus_cfg['shuffle_seed'],
+    )
+
+    out_dir = PROJECT_ROOT / 'data' / 'processed' / lang
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for split_name, split_docs in [('train', train), ('val', val), ('test', test)]:
+        with open(out_dir / f'{split_name}.jsonl', 'w', encoding='utf-8') as f:
+            for doc in split_docs:
+                f.write(doc.model_dump_json() + '\n')
+
+    print(f"\n--- Stage 2 report: {lang} ---")
+    print(f"  Raw documents:          {counts['raw']:,}")
+    print(f"  Failed language ID:     {counts['lang_id_failed']:,}")
+    print(f"  Failed length filter:   {counts['length_failed']:,}")
+    print(f"  Failed diacritic check: {counts['diacritic_failed']:,}")
+    print(f"  Failed quality filter:  {counts['quality_failed']:,}")
+    print(f"  Removed as duplicates:  {counts['deduped_out']:,}")
+    print(f"  Final clean documents:  {len(deduped):,}")
+    print(f"    train: {len(train):,} | val: {len(val):,} | test: {len(test):,}")
+    print(f"  Written to: {out_dir}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Stage 2: Preprocessing Pipeline')
+    parser.add_argument('--lang', default='sw', help='Language code to preprocess (default: sw)')
+    args = parser.parse_args()
+    preprocess(args.lang)
+
+
+if __name__ == '__main__':
+    main()

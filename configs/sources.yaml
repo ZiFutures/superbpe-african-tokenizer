@@ -20,9 +20,12 @@ sources:
     dataset: "facebook/flores"
     priority: 4                    # small, high-quality, used to supplement eval + training
   jw300:
-    type: huggingface
-    dataset: "opus_jw300"
-    priority: 3
+    type: DEPRECATED
+    reason: >
+      Excluded as of 2026-08. JW.org's copyright notice prohibits text/data
+      mining; Masakhane requested permission and was refused, and dropped
+      JW300 from their own pipeline for the same reason. Not used here.
+    priority: null
   afrolm:
     type: huggingface
     dataset: "castorini/afriberta-corpus"

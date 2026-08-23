@@ -8,7 +8,7 @@ dependencies:
   - pip:
     - tokenizers            # HuggingFace Rust tokenizers
     - transformers          # HuggingFace model hub access
-    - datasets              # HuggingFace datasets library
+    - datasets<3.0          # HuggingFace datasets library (pinned <3.0: several sources use script-based loading, dropped in v3+)
     - sentencepiece         # SentencePiece baseline comparison
     - pydantic              # data schema validation
     - dvc                   # data version control
