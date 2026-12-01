@@ -29,7 +29,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 from superbpe.tokenizer.corpus import balanced_texts
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-OUT_DIR = PROJECT_ROOT / 'outputs' / 'tokenizers' / 'bpe'
+TOK_ROOT = PROJECT_ROOT / 'outputs' / 'tokenizers'
 
 
 def export_flat_vocab(tokenizer: Tokenizer, path: Path, name: str, special_tokens):
@@ -55,7 +55,13 @@ def main():
                         help='Stage 1 vocabulary size (default: superbpe.transition_point in params.yaml)')
     parser.add_argument('--max-chars-per-lang', type=int, default=None,
                         help='Cap the training text per language (default: smallest language total)')
+    parser.add_argument('--max-repeat', type=int, default=1,
+                        help='Repeat a small language up to this many times to get closer to the cap')
+    parser.add_argument('--out', default='bpe',
+                        help="Output folder under outputs/tokenizers (default 'bpe'; use 'bpe_full' for "
+                             "the same-size baseline that SuperBPE is compared against)")
     args = parser.parse_args()
+    OUT_DIR = TOK_ROOT / args.out
 
     special = tok_cfg['special_tokens']
     tokenizer = Tokenizer(models.BPE(unk_token='<UNK>'))
@@ -69,7 +75,7 @@ def main():
         show_progress=True,
     )
     tokenizer.train_from_iterator(
-        balanced_texts(args.langs, 'train', args.max_chars_per_lang), trainer=trainer)
+        balanced_texts(args.langs, 'train', args.max_chars_per_lang, args.max_repeat), trainer=trainer)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     tokenizer.save(str(OUT_DIR / 'tokenizer.json'))

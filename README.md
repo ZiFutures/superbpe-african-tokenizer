@@ -1,12 +1,15 @@
 # SuperBPE for African Language Models
 
-ZiFutures. A pipeline for training and evaluating SuperBPE tokenizers for eight African languages: Swahili, Zulu, Yoruba, Igbo, Hausa, Amharic, Somali and Wolof. Pilot: Swahili and isiZulu.
+ZiFutures. A pipeline for training and evaluating SuperBPE tokenizers for twelve African languages: Swahili, isiZulu, Yoruba, Igbo, Hausa, Amharic, Somali, Wolof, isiXhosa, Sesotho, Setswana and Afrikaans.
 
 Full description: [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Quick start (Google Colab)
 
-Open `notebooks/colab_pilot.ipynb` in Colab and choose Runtime > Run all. It runs stages 1 to 5 for the pilot and downloads the trained vocabulary.
+- `notebooks/colab_pilot.ipynb`: Swahili and isiZulu, 20,000 tokens, under an hour.
+- `notebooks/colab_full.ipynb`: all 12 languages, 50,000 tokens, 3 to 6 hours. Saves progress to Google Drive, so it can be restarted.
+
+Open one in Colab and choose Runtime > Run all.
 
 ## Local setup
 

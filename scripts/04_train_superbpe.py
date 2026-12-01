@@ -61,7 +61,9 @@ def main():
     parser.add_argument('--langs', nargs='+', default=['sw'])
     parser.add_argument('--vocab-size', type=int, default=params['tokenizer']['vocab_size'],
                         help='Final vocabulary size (default: tokenizer.vocab_size in params.yaml)')
-    parser.add_argument('--max-chars-per-lang', type=int, default=None)
+    parser.add_argument('--max-chars-per-lang', type=int, default=None,
+                        help='Training text per language for this stage (can be smaller than stage 3 to save memory)')
+    parser.add_argument('--max-repeat', type=int, default=1)
     parser.add_argument('--batch', type=int, default=2000)
     args = parser.parse_args()
 
@@ -80,7 +82,7 @@ def main():
 
     def mapped_stream():
         batch = []
-        for s in sentences(balanced_texts(args.langs, 'train', args.max_chars_per_lang)):
+        for s in sentences(balanced_texts(args.langs, 'train', args.max_chars_per_lang, args.max_repeat)):
             batch.append(s)
             if len(batch) >= args.batch:
                 yield from _map(batch)

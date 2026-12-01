@@ -52,6 +52,11 @@ def load_counters():
     bpe = Tokenizer.from_file(str(TOK_DIR / 'bpe' / 'tokenizer.json'))
     counters['BPE (ours)'] = lambda s: len(bpe.encode(s, add_special_tokens=False).ids)
 
+    full_path = TOK_DIR / 'bpe_full' / 'tokenizer.json'
+    if full_path.exists():  # same size as SuperBPE: the fair baseline
+        bpe_full = Tokenizer.from_file(str(full_path))
+        counters['BPE same size'] = lambda s: len(bpe_full.encode(s, add_special_tokens=False).ids)
+
     sb_path = TOK_DIR / 'superbpe' / 'vocab.json'
     if sb_path.exists():
         sb = VocabTokenizer.load(sb_path)
@@ -102,12 +107,16 @@ def fertility(langs, max_chars):
 
 def check_targets(rows):
     cfg = yaml.safe_load(open(PROJECT_ROOT / 'configs' / 'eval.yaml', encoding='utf-8'))['evaluation']
-    print('\nTargets from configs/eval.yaml (SuperBPE vs our BPE):')
+    names = {r['tokenizer'] for r in rows}
+    base_name = 'BPE same size' if 'BPE same size' in names else 'BPE (ours)'
+    print(f'\nTargets from configs/eval.yaml (SuperBPE vs {base_name}):')
+    if base_name == 'BPE (ours)':
+        print('  Note: this BPE is smaller than SuperBPE. Train bpe_full for a fair comparison.')
     for lang in sorted({r['lang'] for r in rows}):
         by = {r['tokenizer']: r for r in rows if r['lang'] == lang}
         if 'SuperBPE (ours)' not in by:
             continue
-        b, s = by['BPE (ours)'], by['SuperBPE (ours)']
+        b, s = by[base_name], by['SuperBPE (ours)']
         ratio = s['tokens'] / b['tokens']
         bpt = s['bytes_per_token'] / b['bytes_per_token']
         fert = s['tokens_per_word'] / b['tokens_per_word']

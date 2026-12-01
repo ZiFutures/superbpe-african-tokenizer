@@ -6,7 +6,11 @@ ZiFutures, version 0.2 (December 2026). This replaces the earlier `Technical_Imp
 
 A tokenizer that splits African-language text into fewer, more meaningful pieces than tokenizers built mostly for English. Fewer tokens means cheaper and faster AI, more text fitting in a model's context, and usually better understanding.
 
-**Target languages (8):** Swahili, isiZulu, Yoruba, Igbo, Hausa, Amharic, Somali, Wolof. **Pilot:** Swahili and isiZulu.
+**Languages (12):** Swahili, isiZulu, Yoruba, Igbo, Hausa, Amharic, Somali, Wolof, and the South African languages isiXhosa, Sesotho, Setswana and Afrikaans (added December 2026).
+
+**Pilot (done, 1 Dec 2026):** Swahili and isiZulu, 20,000 tokens. On held-out text: 1.28 tokens per word for Swahili and 1.84 for isiZulu, against 1.87 and 2.71 for GPT-4o's tokenizer.
+
+**Full run:** `notebooks/colab_full.ipynb`, all 12 languages, 50,000 tokens.
 
 ## 2. Pipeline
 
@@ -25,13 +29,20 @@ The Colab notebook `notebooks/colab_pilot.ipynb` runs stages 1 to 5 for the pilo
 
 | Source | Used | Notes |
 |---|---|---|
-| CC-100 | Yes | Web text, the main source |
-| Wikipedia (`wikimedia/wikipedia`) | Yes | Encyclopedic text |
+| CC-100 | Yes | Web text. Every language except Sesotho. |
+| FineWeb-2 (`HuggingFaceFW/fineweb-2`) | Yes | Cleaned web text, ODC-BY. All 12 languages; the main source for Sesotho. |
+| Wikipedia (`wikimedia/wikipedia`) | Yes | Encyclopedic text. Repeated template lines are removed (see below). |
+| OPUS-100 | Yes | Translated sentences: Yoruba, Hausa, Igbo, isiZulu, Amharic, isiXhosa, Afrikaans. |
+| Vuk'uzenzele (`dsfsi/vukuzenzele-monolingual`) | Yes | South African government newspaper, CC-BY-4.0. Small but clean: isiZulu, isiXhosa, Sesotho, Setswana, Afrikaans. |
 | MasakhaNER 2.0 | When it loads | Script-based dataset; newer `datasets` versions may refuse it. The pipeline logs and carries on. |
 | OPUS-100, FLORES, AfriBERTa corpus | When they load | As above |
 | JW300 | **No** | JW.org's terms forbid text and data mining. Masakhane asked for permission, was refused, and stopped using it. We follow that. |
 
 Cleaning: NFC (NFD for Ethiopic), whitespace collapsed, wrong-language documents dropped where `langdetect` supports the language (Swahili, Somali; others are not checked rather than wrongly filtered), 50 to 50,000 characters, a simple quality score, exact and near-duplicate removal.
+
+**Added after the pilot:**
+- Lines repeated in 20 or more documents (page templates such as "Viungo vya nje" or the bot-written weather boxes on isiZulu Wikipedia) are removed before cleaning. In the pilot they had become "superwords".
+- Language check reads the first 1,000 characters only (faster, same result). Afrikaans is now checked too.
 
 **Fixed in 0.2:**
 - Deduplication used 13-word shingles only, so every document under 13 words looked identical and all but one were dropped. It now uses an exact-match check, 5-word shingles, and character shingles for short texts.
@@ -39,13 +50,15 @@ Cleaning: NFC (NFD for Ethiopic), whitespace collapsed, wrong-language documents
 
 ## 4. Tokenizer design
 
-**Stage 3 (subwords).** Hugging Face `tokenizers` BPE. Text is split on spaces and each word starts with `▁` (Metaspace), so tokens never cross words. Every language gets the same amount of training text (the smallest language's total), so the biggest language does not take over the vocabulary. Pilot size: 16,000 tokens.
+**Stage 3 (subwords).** Hugging Face `tokenizers` BPE. Text is split on spaces and each word starts with `▁` (Metaspace), so tokens never cross words. Languages are balanced: each contributes up to a cap (full run: 40 million characters), and a smaller language is repeated up to 3 times to get closer to it. (The pilot gave every language the smallest language's total, which would let Setswana or Wolof cap all the others.) Sizes: 16,000 tokens in the pilot, 40,000 in the full run.
 
 **Stage 4 (superwords).** SuperBPE continues learning merges without the space rule, so common phrases become single tokens. To use the fast Rust trainer, each stage 3 token is written as one private-use Unicode character; a normal BPE trained on those strings learns merges of whole stage 3 tokens, across spaces too. New tokens are then turned back into text and filtered:
 - at most `max_superword_words` words (params.yaml: 4)
 - no ": " inside (`colon_space_guard`)
 - no unknown characters, no duplicates
-Pilot size: 20,000 tokens in total, the same as the Bangweulu winner, so the comparison is fair.
+Sizes: 20,000 tokens in total for the pilot, 50,000 for the full run (params.yaml).
+
+**Fair baseline.** The full run also trains a plain BPE at the full 50,000 tokens (`--out bpe_full`). SuperBPE is judged against that same-size BPE. In the pilot it was compared with the smaller 16,000-token BPE, which made the gain look different from what it is.
 
 **Encoding.** The final vocabulary is applied with a shortest-path search (`src/superbpe/tokenizer/vocab_tokenizer.py`): it always finds the fewest tokens that spell the text. We learned this approach by studying the competition winner, Team Bangweulu, and use the same encoder for every vocabulary we compare.
 
@@ -66,7 +79,7 @@ Targets (configs/eval.yaml), SuperBPE against our BPE: token count ratio below 0
 - Language-family morphology modules (`tokenizer/morphology/`).
 - Digit grouping (`digit_grouping` in params.yaml) is not applied yet.
 - Packaging and upload (stage 6).
-- South African languages beyond isiZulu (isiXhosa, Sesotho, Setswana, Afrikaans): add to `configs/languages.yaml` and `schema.py`, and check which sources cover them.
+- More South African languages (isiNdebele, siSwati, Tshivenda, Xitsonga, Sepedi): add to `configs/languages.yaml` (the only list now) and to the loaders' code maps.
 
 ## 7. Credits
 

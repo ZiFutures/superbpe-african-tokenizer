@@ -55,3 +55,32 @@ languages:
     morphology_module: atlantic_congo
     min_corpus_tokens: 200000
     test_split_tokens: 20000
+  # South African languages, added Dec 2026
+  xh:                          # isiXhosa
+    name: isiXhosa
+    family: Bantu
+    script: latin
+    morphology_module: bantu
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000
+  st:                          # Sesotho (not in CC-100: uses FineWeb-2, Wikipedia, Vuk'uzenzele)
+    name: Sesotho
+    family: Bantu
+    script: latin
+    morphology_module: bantu
+    min_corpus_tokens: 200000
+    test_split_tokens: 20000
+  tn:                          # Setswana
+    name: Setswana
+    family: Bantu
+    script: latin
+    morphology_module: bantu
+    min_corpus_tokens: 200000
+    test_split_tokens: 20000
+  af:                          # Afrikaans
+    name: Afrikaans
+    family: Indo-European (Germanic)
+    script: latin
+    morphology_module: germanic
+    min_corpus_tokens: 500000
+    test_split_tokens: 50000

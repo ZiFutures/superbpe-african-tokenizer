@@ -6,13 +6,14 @@ from pathlib import Path
 
 from .loaders import CC100Loader, MasakhaneLoader, WikipediaLoader
 from .loaders import OPUSLoader, FLORESLoader, AfroLMLoader
+from .loaders import FineWeb2Loader, VukuzenzeleLoader
 # JW300Loader intentionally excluded — see its docstring in loaders.py
 # (copyright: JW.org prohibits text/data mining; Masakhane discontinued its
 # use for the same reason).
 
 LOADER_CLASSES = [
-    CC100Loader, MasakhaneLoader, WikipediaLoader,
-    OPUSLoader, FLORESLoader, AfroLMLoader
+    CC100Loader, FineWeb2Loader, WikipediaLoader, OPUSLoader,
+    VukuzenzeleLoader, MasakhaneLoader, FLORESLoader, AfroLMLoader
 ]
 LOADERS_BY_NAME = {cls.__name__.replace('Loader', '').lower(): cls for cls in LOADER_CLASSES}
 

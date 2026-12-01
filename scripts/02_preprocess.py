@@ -22,6 +22,7 @@ from superbpe.data.schema import CorpusDocument
 from superbpe.preprocessing.normalize import normalize_unicode, validate_tonal_diacritics
 from superbpe.preprocessing.filter import passes_language_id_check, compute_quality_score, passes_quality_filter
 from superbpe.preprocessing.dedup import deduplicate_stream
+from superbpe.preprocessing.boilerplate import learn_repeated_lines, strip_repeated_lines
 from superbpe.preprocessing.splitter import split_documents
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -46,9 +47,18 @@ def preprocess(lang: str):
     counts = {'raw': 0, 'lang_id_failed': 0, 'length_failed': 0, 'diacritic_failed': 0,
               'quality_failed': 0, 'kept_before_dedup': 0, 'deduped_out': 0}
 
+    # Step 0 (added Dec 2026): learn lines repeated across many documents
+    # (templates, page furniture) so they can be removed before normalization.
+    repeated = learn_repeated_lines(d.text for d in load_raw_documents(raw_path))
+    removed_examples = []
+    print(f'[{lang}] Repeated template lines found: {len(repeated):,}')
+
     def cleaned_stream():
         for doc in load_raw_documents(raw_path):
             counts['raw'] += 1
+
+            # Step 0: remove repeated template lines
+            doc.text = strip_repeated_lines(doc.text, repeated, removed_examples)
 
             # Steps 1-2: Unicode + whitespace normalization
             doc.text = normalize_unicode(doc.text, doc.script)
@@ -108,6 +118,10 @@ def preprocess(lang: str):
     print(f"  Failed quality filter:  {counts['quality_failed']:,}")
     print(f"  Removed as duplicates:  {counts['deduped_out']:,}")
     print(f"  Final clean documents:  {len(deduped):,}")
+    if removed_examples:
+        print("  Examples of removed template lines:")
+        for line in removed_examples[:10]:
+            print(f"    {line[:80]}")
     print(f"    train: {len(train):,} | val: {len(val):,} | test: {len(test):,}")
     print(f"  Written to: {out_dir}")
 

@@ -18,8 +18,8 @@ QUALITY_THRESHOLD = 0.60
 # and skip the language-ID filter (never discard) for any language it
 # doesn't cover — logged once per run so this limitation stays visible.
 _LANGDETECT_SUPPORTED = {
-    'sw', 'so',  # supported by langdetect
-    # 'zu', 'yo', 'ig', 'ha', 'am', 'wo' are NOT in langdetect's language set
+    'sw', 'so', 'af',  # supported by langdetect
+    # 'zu', 'yo', 'ig', 'ha', 'am', 'wo', 'xh', 'st', 'tn' are NOT in langdetect's language set
     # as of this writing — verify against your installed langdetect version.
 }
 
@@ -31,7 +31,9 @@ def passes_language_id_check(text: str, lang: str) -> bool:
     try:
         from langdetect import detect, LangDetectException
         try:
-            detected = detect(text)
+            # The first 1,000 characters are enough to tell the language, and
+            # langdetect is slow on long documents.
+            detected = detect(text[:1000])
         except LangDetectException:
             return False  # detector couldn't identify any language at all
         return detected == lang

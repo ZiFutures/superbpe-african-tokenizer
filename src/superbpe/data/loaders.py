@@ -158,7 +158,8 @@ class WikipediaLoader(BaseLoader):
     # replacement dump with an identical config naming scheme.
     WIKI_LANG_MAP = {
         'sw': 'sw', 'yo': 'yo', 'ig': 'ig', 'ha': 'ha',
-        'am': 'am', 'so': 'so', 'zu': 'zu', 'wo': 'wo'
+        'am': 'am', 'so': 'so', 'zu': 'zu', 'wo': 'wo',
+        'xh': 'xh', 'st': 'st', 'tn': 'tn', 'af': 'af',
     }
 
     def download(self) -> None:
@@ -201,6 +202,7 @@ class OPUSLoader(BaseLoader):
     OPUS_PAIR_MAP = {
         'yo': 'en-yo', 'ha': 'en-ha', 'ig': 'en-ig',
         'zu': 'en-zu', 'am': 'am-en',
+        'xh': 'en-xh', 'af': 'af-en',   # no Sesotho or Setswana pair in OPUS-100
     }
 
     def download(self) -> None:
@@ -233,6 +235,7 @@ class FLORESLoader(BaseLoader):
     FLORES_CODE_MAP = {
         'sw': 'swh_Latn', 'zu': 'zul_Latn', 'yo': 'yor_Latn', 'ig': 'ibo_Latn',
         'ha': 'hau_Latn', 'am': 'amh_Ethi', 'so': 'som_Latn', 'wo': 'wol_Latn',
+        'xh': 'xho_Latn', 'st': 'sot_Latn', 'tn': 'tsn_Latn', 'af': 'afr_Latn',
     }
 
     def download(self) -> None:
@@ -301,3 +304,75 @@ class AfroLMLoader(BaseLoader):
                 word_count=len(text.split()),
                 script=self._get_script()
             )
+
+
+# ---------------------------------------------------------------------------
+# Added Dec 2026: FineWeb-2 and Vuk'uzenzele
+# ---------------------------------------------------------------------------
+class FineWeb2Loader(BaseLoader):
+    """HuggingFaceFW/fineweb-2: cleaned web text for 1,000+ languages,
+    ODC-BY licence, not gated. Covers all 12 of our languages, including
+    Sesotho, which CC-100 does not have. Streamed, so we only download what
+    we use."""
+    CODE_MAP = {
+        'sw': 'swh_Latn', 'zu': 'zul_Latn', 'yo': 'yor_Latn', 'ig': 'ibo_Latn',
+        'ha': 'hau_Latn', 'am': 'amh_Ethi', 'so': 'som_Latn', 'wo': 'wol_Latn',
+        'xh': 'xho_Latn', 'st': 'sot_Latn', 'tn': 'tsn_Latn', 'af': 'afr_Latn',
+    }
+
+    def download(self) -> None:
+        pass  # streamed
+
+    def stream(self) -> Iterator[CorpusDocument]:
+        from datasets import load_dataset
+        code = self.CODE_MAP.get(self.lang)
+        if code is None:
+            return
+        dataset = load_dataset('HuggingFaceFW/fineweb-2', name=code, split='train', streaming=True)
+        for idx, example in enumerate(dataset):
+            text = (example.get('text') or '').strip()
+            if len(text) < 50:
+                continue
+            yield CorpusDocument(
+                id=self._make_doc_id(idx),
+                language=self.lang,
+                source='fineweb2',
+                text=text,
+                char_count=len(text),
+                word_count=len(text.split()),
+                script=self._get_script()
+            )
+
+
+class VukuzenzeleLoader(BaseLoader):
+    """dsfsi/vukuzenzele-monolingual: articles from the South African
+    government newspaper Vuk'uzenzele in the official languages, CC-BY-4.0.
+    Small (about 190 articles per language) but clean, local text."""
+    CODE_MAP = {'zu': 'zul', 'xh': 'xho', 'st': 'sot', 'tn': 'tsn', 'af': 'afr'}
+
+    def download(self) -> None:
+        pass
+
+    def stream(self) -> Iterator[CorpusDocument]:
+        from datasets import load_dataset
+        code = self.CODE_MAP.get(self.lang)
+        if code is None:
+            return
+        idx = 0
+        for split in ('train', 'eval', 'test'):
+            dataset = load_dataset('dsfsi/vukuzenzele-monolingual', code, split=split)
+            for example in dataset:
+                title = (example.get('title') or '').strip()
+                text = (title + '\n' + (example.get('text') or '')).strip()
+                if len(text) < 50:
+                    continue
+                yield CorpusDocument(
+                    id=self._make_doc_id(idx),
+                    language=self.lang,
+                    source='vukuzenzele',
+                    text=text,
+                    char_count=len(text),
+                    word_count=len(text.split()),
+                    script=self._get_script()
+                )
+                idx += 1
