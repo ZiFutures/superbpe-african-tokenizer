@@ -27,6 +27,32 @@ def _load_language_config() -> dict:
         return yaml.safe_load(f)['languages']
 
 
+def hf_rows(repo: str, config: str, split: str, columns=None):
+    """Read a Hugging Face dataset row by row without the `datasets` library.
+
+    Hugging Face keeps a parquet copy of every public dataset on the
+    `refs/convert/parquet` branch, laid out as {config}/{split}/0000.parquet.
+    We read those files in small batches with pyarrow over HTTP, so nothing
+    big is downloaded at once and pandas is never needed. (Some laptops,
+    including the one this was built on, block pandas' compiled files.)
+    Works the same on Colab and on a local machine.
+    """
+    import pyarrow.parquet as pq
+    from huggingface_hub import HfFileSystem
+    fs = HfFileSystem()
+    base = f'datasets/{repo}@refs%2Fconvert%2Fparquet/{config}'
+    folders = [d for d in fs.ls(base, detail=False)
+               if d.rsplit('/', 1)[-1] in (split, f'partial-{split}')]
+    if not folders:
+        raise FileNotFoundError(f'{repo} {config}: no {split} split')
+    files = sorted(f for f in fs.ls(folders[0], detail=False) if f.endswith('.parquet'))
+    for path in files:
+        with fs.open(path, 'rb', block_size=8 * 1024 * 1024) as fh:
+            pf = pq.ParquetFile(fh)
+            for batch in pf.iter_batches(batch_size=1000, columns=columns):
+                yield from batch.to_pylist()
+
+
 class BaseLoader(ABC):
     def __init__(self, lang: str, data_root: Path, max_docs: int = None):
         self.lang = lang
@@ -163,19 +189,11 @@ class WikipediaLoader(BaseLoader):
     }
 
     def download(self) -> None:
-        pass  # HuggingFace handles download and caching
+        pass  # read straight from Hugging Face (hf_rows)
 
     def stream(self) -> Iterator[CorpusDocument]:
-        from datasets import load_dataset
         wiki_lang = self.WIKI_LANG_MAP[self.lang]
-        try:
-            dataset = load_dataset(
-                'wikimedia/wikipedia', f'20231101.{wiki_lang}',
-                split='train'
-            )
-        except Exception as e:
-            print(f'Wikipedia not available for {self.lang}: {e}')
-            return
+        dataset = hf_rows('wikimedia/wikipedia', f'20231101.{wiki_lang}', 'train', ['text'])
         for idx, example in enumerate(dataset):
             text = example['text'].strip()
             if len(text) < 100:
@@ -209,11 +227,10 @@ class OPUSLoader(BaseLoader):
         pass
 
     def stream(self) -> Iterator[CorpusDocument]:
-        from datasets import load_dataset
         pair = self.OPUS_PAIR_MAP.get(self.lang)
         if pair is None:
             return
-        dataset = load_dataset('Helsinki-NLP/opus-100', pair, split='train')
+        dataset = hf_rows('Helsinki-NLP/opus-100', pair, 'train', ['translation'])
         idx = 0
         for example in dataset:
             text = example['translation'].get(self.lang, '').strip()
@@ -324,11 +341,10 @@ class FineWeb2Loader(BaseLoader):
         pass  # streamed
 
     def stream(self) -> Iterator[CorpusDocument]:
-        from datasets import load_dataset
         code = self.CODE_MAP.get(self.lang)
         if code is None:
             return
-        dataset = load_dataset('HuggingFaceFW/fineweb-2', name=code, split='train', streaming=True)
+        dataset = hf_rows('HuggingFaceFW/fineweb-2', code, 'train', ['text'])
         for idx, example in enumerate(dataset):
             text = (example.get('text') or '').strip()
             if len(text) < 50:
@@ -354,13 +370,12 @@ class VukuzenzeleLoader(BaseLoader):
         pass
 
     def stream(self) -> Iterator[CorpusDocument]:
-        from datasets import load_dataset
         code = self.CODE_MAP.get(self.lang)
         if code is None:
             return
         idx = 0
         for split in ('train', 'eval', 'test'):
-            dataset = load_dataset('dsfsi/vukuzenzele-monolingual', code, split=split)
+            dataset = hf_rows('dsfsi/vukuzenzele-monolingual', code, split, ['title', 'text'])
             for example in dataset:
                 title = (example.get('title') or '').strip()
                 text = (title + '\n' + (example.get('text') or '')).strip()

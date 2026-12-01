@@ -11,6 +11,19 @@ Full description: [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 Open one in Colab and choose Runtime > Run all.
 
+## Full run on your own computer (VS Code)
+
+No Colab disconnections. Needs about 16 GB of memory and a few hours.
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-colab.txt
+python scripts/run_full.py
+```
+
+It can be stopped and started again: finished languages and stages are skipped. The log is in `outputs/run_full_log.txt`. Data is read straight from Hugging Face's parquet files, so the `datasets` library (and pandas) is not needed.
+
 ## Local setup
 
 ```bash

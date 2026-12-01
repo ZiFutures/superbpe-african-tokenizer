@@ -32,3 +32,6 @@ outputs/results/*
 
 # Downloaded comparison tokenizers (other people's work, not ours to republish)
 outputs/compare/
+
+# Local full-run log
+outputs/run_full_log.txt
