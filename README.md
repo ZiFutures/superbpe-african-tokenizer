@@ -22,6 +22,4 @@ conda activate superbpe
 | 5 | `python scripts/05_evaluate.py --type [fertility\|morpheme\|downstream]` | Step 3+4 |
 | 6 | `python scripts/06_package_and_upload.py` | Step 4 |
 
-## Team
 
-See "Team & Roles" in the technical implementation document.
