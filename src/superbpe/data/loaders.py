@@ -28,9 +28,10 @@ def _load_language_config() -> dict:
 
 
 class BaseLoader(ABC):
-    def __init__(self, lang: str, data_root: Path):
+    def __init__(self, lang: str, data_root: Path, max_docs: int = None):
         self.lang = lang
         self.data_root = data_root
+        self.max_docs = max_docs  # optional cap for pilot runs (see pipeline.py)
         self.source_name = self.__class__.__name__.replace('Loader', '').lower()
 
     @abstractmethod
@@ -66,10 +67,19 @@ class CC100Loader(BaseLoader):
         dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.exists():
             return  # skip if already downloaded
+        # For pilot runs, stop early instead of unpacking the whole file
+        # (Swahili alone is over 1 GB unpacked). CC-100 documents are a few
+        # lines each, so 40 lines per wanted document is a safe margin.
+        max_lines = self.max_docs * 40 if self.max_docs else None
         resp = requests.get(url, stream=True, timeout=300)
-        with lzma.open(resp.raw) as xz, open(dest, 'wb') as out:
-            for chunk in xz:
-                out.write(chunk)
+        resp.raise_for_status()
+        tmp = dest.with_suffix('.part')
+        with lzma.open(resp.raw) as xz, open(tmp, 'wb') as out:
+            for n, line in enumerate(xz, 1):
+                out.write(line)
+                if max_lines and n >= max_lines:
+                    break
+        tmp.replace(dest)
 
     def stream(self) -> Iterator[CorpusDocument]:
         src = self.data_root / 'raw' / 'cc100' / f'{self.lang}.txt'

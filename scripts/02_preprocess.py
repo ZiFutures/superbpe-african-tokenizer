@@ -15,9 +15,11 @@ import yaml
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')  # Windows consoles: print any language safely
 
 from superbpe.data.schema import CorpusDocument
-from superbpe.preprocessing.normalize import normalize_unicode, validate_yoruba_diacritics
+from superbpe.preprocessing.normalize import normalize_unicode, validate_tonal_diacritics
 from superbpe.preprocessing.filter import passes_language_id_check, compute_quality_score, passes_quality_filter
 from superbpe.preprocessing.dedup import deduplicate_stream
 from superbpe.preprocessing.splitter import split_documents
@@ -64,7 +66,7 @@ def preprocess(lang: str):
                 continue
 
             # Step 5: script-specific diacritic validation (Yoruba, Igbo only)
-            if lang in ('yo', 'ig') and not validate_yoruba_diacritics(doc.text):
+            if not validate_tonal_diacritics(doc.text, lang):
                 counts['diacritic_failed'] += 1
                 continue
 

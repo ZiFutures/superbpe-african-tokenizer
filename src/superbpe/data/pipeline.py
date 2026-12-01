@@ -14,22 +14,37 @@ LOADER_CLASSES = [
     CC100Loader, MasakhaneLoader, WikipediaLoader,
     OPUSLoader, FLORESLoader, AfroLMLoader
 ]
+LOADERS_BY_NAME = {cls.__name__.replace('Loader', '').lower(): cls for cls in LOADER_CLASSES}
 
 
-def build_corpus(lang: str, data_root: Path, output_path: Path):
+def build_corpus(lang: str, data_root: Path, output_path: Path,
+                 sources=None, max_docs_per_source=None):
+    """Write one JSONL corpus for `lang`.
+
+    sources: list of source names (cc100, masakhane, wikipedia, opus, flores,
+        afrolm) to use; None means all.
+    max_docs_per_source: stop each source after this many documents. Used
+        for the Colab pilot so a run finishes in minutes, not hours.
+    """
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    classes = LOADER_CLASSES if not sources else [LOADERS_BY_NAME[s] for s in sources]
     total = 0
     with open(output_path, 'w', encoding='utf-8') as out:
-        for LoaderClass in LOADER_CLASSES:
-            loader = LoaderClass(lang=lang, data_root=data_root)
+        for LoaderClass in classes:
+            loader = LoaderClass(lang=lang, data_root=data_root, max_docs=max_docs_per_source)
+            written = 0
             try:
                 loader.download()
                 for doc in loader.stream():
                     out.write(doc.model_dump_json() + '\n')
-                    total += 1
+                    written += 1
+                    if max_docs_per_source and written >= max_docs_per_source:
+                        break
             except Exception as e:
                 # A single failing source should not take down the whole
                 # corpus build — log and move on to the next loader.
                 print(f'[{lang}] {LoaderClass.__name__} failed: {e}')
+            print(f'[{lang}] {LoaderClass.__name__}: {written:,} documents')
+            total += written
     print(f'[{lang}] Wrote {total:,} documents to {output_path}')
     return total

@@ -29,3 +29,6 @@ outputs/results/*
 .DS_Store
 .vscode/
 *.swp
+
+# Downloaded comparison tokenizers (other people's work, not ours to republish)
+outputs/compare/
