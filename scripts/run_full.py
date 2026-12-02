@@ -1,7 +1,7 @@
 """
 scripts/run_full.py
 
-The full run (all 12 languages, 50,000 tokens) on your own computer, for
+The full run (all 14 languages, 50,000 tokens) on your own computer, for
 example from the VS Code terminal. It does the same as
 notebooks/colab_full.ipynb, without Colab's disconnections.
 
@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 
-LANGS = 'sw zu yo ig ha am so wo xh st tn af'.split()
+LANGS = 'sw zu yo ig ha am so wo xh st tn af rw ny'.split()
 SOURCES = 'cc100 fineweb2 wikipedia opus vukuzenzele'.split()
 MAX_DOCS = 150_000           # per source and language
 STAGE1_VOCAB = 40_000        # stage 3 subwords
@@ -63,6 +63,14 @@ def run(*args):
     say(f'done in {(time.time() - start) / 60:.1f} min')
 
 
+def has_data(lang):
+    """A language is done only if its cleaned files exist and are not empty
+    (a dropped internet connection can leave empty files behind)."""
+    folder = ROOT / 'data' / 'processed' / lang
+    return all((folder / f'{split}.jsonl').exists() and (folder / f'{split}.jsonl').stat().st_size > 0
+               for split in ('train', 'test'))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -76,15 +84,24 @@ def main():
 
     # Stages 1 and 2, one language at a time (the long part)
     for lang in (args.langs or LANGS):
-        if (ROOT / 'data' / 'processed' / lang / 'test.jsonl').exists():
+        if has_data(lang):
             say(f'--- {lang}: already done, skipping ---')
             continue
         say(f'--- {lang}: download and clean ---')
         run('scripts/01_download_data.py', '--langs', lang, '--sources', *SOURCES, '--max-docs', MAX_DOCS)
         run('scripts/02_preprocess.py', '--lang', lang)
+        if not has_data(lang):
+            say(f'!!! {lang}: 0 documents. Probably the internet dropped. '
+                'Run this script again later and it will try this language again.')
     if args.langs:
         say('Stopping after stages 1-2 because --langs was given.')
         return
+
+    empty = [lang for lang in LANGS if not has_data(lang)]
+    if empty:
+        say(f'Not training yet: no data for {" ".join(empty)}. Check the internet '
+            'connection and run this script again; only these languages will be downloaded.')
+        sys.exit(1)
 
     redo = args.redo or 99
 

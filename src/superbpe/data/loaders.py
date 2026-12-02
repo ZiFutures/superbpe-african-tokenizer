@@ -186,6 +186,7 @@ class WikipediaLoader(BaseLoader):
         'sw': 'sw', 'yo': 'yo', 'ig': 'ig', 'ha': 'ha',
         'am': 'am', 'so': 'so', 'zu': 'zu', 'wo': 'wo',
         'xh': 'xh', 'st': 'st', 'tn': 'tn', 'af': 'af',
+        'rw': 'rw', 'ny': 'ny',
     }
 
     def download(self) -> None:
@@ -221,6 +222,7 @@ class OPUSLoader(BaseLoader):
         'yo': 'en-yo', 'ha': 'en-ha', 'ig': 'en-ig',
         'zu': 'en-zu', 'am': 'am-en',
         'xh': 'en-xh', 'af': 'af-en',   # no Sesotho or Setswana pair in OPUS-100
+        'rw': 'en-rw',                  # no Chichewa pair
     }
 
     def download(self) -> None:
@@ -253,6 +255,7 @@ class FLORESLoader(BaseLoader):
         'sw': 'swh_Latn', 'zu': 'zul_Latn', 'yo': 'yor_Latn', 'ig': 'ibo_Latn',
         'ha': 'hau_Latn', 'am': 'amh_Ethi', 'so': 'som_Latn', 'wo': 'wol_Latn',
         'xh': 'xho_Latn', 'st': 'sot_Latn', 'tn': 'tsn_Latn', 'af': 'afr_Latn',
+        'rw': 'kin_Latn', 'ny': 'nya_Latn',
     }
 
     def download(self) -> None:
@@ -328,13 +331,14 @@ class AfroLMLoader(BaseLoader):
 # ---------------------------------------------------------------------------
 class FineWeb2Loader(BaseLoader):
     """HuggingFaceFW/fineweb-2: cleaned web text for 1,000+ languages,
-    ODC-BY licence, not gated. Covers all 12 of our languages, including
-    Sesotho, which CC-100 does not have. Streamed, so we only download what
+    ODC-BY licence, not gated. Covers all 14 of our languages, including
+    Sesotho, Kinyarwanda and Chichewa, which CC-100 does not have. Streamed, so we only download what
     we use."""
     CODE_MAP = {
         'sw': 'swh_Latn', 'zu': 'zul_Latn', 'yo': 'yor_Latn', 'ig': 'ibo_Latn',
         'ha': 'hau_Latn', 'am': 'amh_Ethi', 'so': 'som_Latn', 'wo': 'wol_Latn',
         'xh': 'xho_Latn', 'st': 'sot_Latn', 'tn': 'tsn_Latn', 'af': 'afr_Latn',
+        'rw': 'kin_Latn', 'ny': 'nya_Latn',
     }
 
     def download(self) -> None:

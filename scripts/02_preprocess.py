@@ -11,6 +11,7 @@ Usage: python scripts/02_preprocess.py --lang sw
 import argparse
 import json
 import sys
+import time
 import yaml
 from pathlib import Path
 
@@ -53,9 +54,22 @@ def preprocess(lang: str):
     removed_examples = []
     print(f'[{lang}] Repeated template lines found: {len(repeated):,}')
 
+    # Progress: one line every 10,000 documents, so a long run never looks stuck.
+    with open(raw_path, encoding='utf-8') as f:
+        total = sum(1 for line in f if line.strip())
+    start = time.time()
+    print(f'[{lang}] Cleaning {total:,} documents...', flush=True)
+
     def cleaned_stream():
         for doc in load_raw_documents(raw_path):
             counts['raw'] += 1
+            if counts['raw'] % 10_000 == 0:
+                done = counts['raw']
+                mins = (time.time() - start) / 60
+                left = mins / done * (total - done)
+                print(f'[{lang}] {done:,} of {total:,} ({done / total:.0%}), '
+                      f'kept {counts["kept_before_dedup"]:,}, '
+                      f'{mins:.1f} min so far, about {left:.0f} min left', flush=True)
 
             # Step 0: remove repeated template lines
             doc.text = strip_repeated_lines(doc.text, repeated, removed_examples)
@@ -92,6 +106,8 @@ def preprocess(lang: str):
     # Step 8: MinHash deduplication (streamed, so memory stays bounded)
     deduped = list(deduplicate_stream(cleaned_stream()))
     counts['deduped_out'] = counts['kept_before_dedup'] - len(deduped)
+
+    print(f'[{lang}] Cleaning done in {(time.time() - start) / 60:.1f} min. Writing files...', flush=True)
 
     # Step 9: train/val/test split
     corpus_cfg = params['corpus']

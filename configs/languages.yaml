@@ -84,3 +84,18 @@ languages:
     morphology_module: germanic
     min_corpus_tokens: 500000
     test_split_tokens: 50000
+  # Rwanda and Malawi, added Dec 2026 (not in CC-100: uses FineWeb-2, Wikipedia, OPUS)
+  rw:                          # Kinyarwanda
+    name: Kinyarwanda
+    family: Bantu
+    script: latin
+    morphology_module: bantu
+    min_corpus_tokens: 200000
+    test_split_tokens: 20000
+  ny:                          # Chichewa (Chinyanja)
+    name: Chichewa
+    family: Bantu
+    script: latin
+    morphology_module: bantu
+    min_corpus_tokens: 200000
+    test_split_tokens: 20000

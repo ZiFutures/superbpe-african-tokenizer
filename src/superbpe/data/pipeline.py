@@ -34,11 +34,14 @@ def build_corpus(lang: str, data_root: Path, output_path: Path,
         for LoaderClass in classes:
             loader = LoaderClass(lang=lang, data_root=data_root, max_docs=max_docs_per_source)
             written = 0
+            print(f'[{lang}] {LoaderClass.__name__}: starting...', flush=True)
             try:
                 loader.download()
                 for doc in loader.stream():
                     out.write(doc.model_dump_json() + '\n')
                     written += 1
+                    if written % 25_000 == 0:
+                        print(f'[{lang}] {LoaderClass.__name__}: {written:,} so far', flush=True)
                     if max_docs_per_source and written >= max_docs_per_source:
                         break
             except Exception as e:

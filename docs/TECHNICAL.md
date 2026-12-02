@@ -6,11 +6,11 @@ ZiFutures, version 0.2 (December 2026). This replaces the earlier `Technical_Imp
 
 A tokenizer that splits African-language text into fewer, more meaningful pieces than tokenizers built mostly for English. Fewer tokens means cheaper and faster AI, more text fitting in a model's context, and usually better understanding.
 
-**Languages (12):** Swahili, isiZulu, Yoruba, Igbo, Hausa, Amharic, Somali, Wolof, and the South African languages isiXhosa, Sesotho, Setswana and Afrikaans (added December 2026).
+**Languages (14):** Swahili, isiZulu, Yoruba, Igbo, Hausa, Amharic, Somali, Wolof, the South African languages isiXhosa, Sesotho, Setswana and Afrikaans, and Kinyarwanda (Rwanda) and Chichewa (Malawi), all added December 2026.
 
 **Pilot (done, 1 Dec 2026):** Swahili and isiZulu, 20,000 tokens. On held-out text: 1.28 tokens per word for Swahili and 1.84 for isiZulu, against 1.87 and 2.71 for GPT-4o's tokenizer.
 
-**Full run:** `notebooks/colab_full.ipynb`, all 12 languages, 50,000 tokens.
+**Full run (done, 2 Dec 2026):** all 14 languages, 50,000 tokens, `scripts/run_full.py` on a laptop (or `notebooks/colab_full.ipynb`). Tokens per word on held-out text: fewer than GPT-4o's tokenizer in all 14 languages (for example Swahili 1.45 against 1.87, Chichewa 1.62 against 2.26, Amharic 1.90 against 8.95). Against a plain BPE of the same size, SuperBPE needs 2% (isiZulu) to 18% (Setswana) fewer tokens, and the same in Amharic, short of the targets in configs/eval.yaml. Fully tone-marked Yoruba splits into many small pieces, because most training text leaves tone marks out. Next languages: [next-languages.md](next-languages.md).
 
 ## 2. Pipeline
 
@@ -29,10 +29,10 @@ The Colab notebook `notebooks/colab_pilot.ipynb` runs stages 1 to 5 for the pilo
 
 | Source | Used | Notes |
 |---|---|---|
-| CC-100 | Yes | Web text. Every language except Sesotho. |
-| FineWeb-2 (`HuggingFaceFW/fineweb-2`) | Yes | Cleaned web text, ODC-BY. All 12 languages; the main source for Sesotho. |
+| CC-100 | Yes | Web text. Every language except Sesotho, Kinyarwanda and Chichewa. |
+| FineWeb-2 (`HuggingFaceFW/fineweb-2`) | Yes | Cleaned web text, ODC-BY. All 14 languages; the main source for Sesotho, Kinyarwanda and Chichewa. |
 | Wikipedia (`wikimedia/wikipedia`) | Yes | Encyclopedic text. Repeated template lines are removed (see below). |
-| OPUS-100 | Yes | Translated sentences: Yoruba, Hausa, Igbo, isiZulu, Amharic, isiXhosa, Afrikaans. |
+| OPUS-100 | Yes | Translated sentences: Yoruba, Hausa, Igbo, isiZulu, Amharic, isiXhosa, Afrikaans, Kinyarwanda. |
 | Vuk'uzenzele (`dsfsi/vukuzenzele-monolingual`) | Yes | South African government newspaper, CC-BY-4.0. Small but clean: isiZulu, isiXhosa, Sesotho, Setswana, Afrikaans. |
 | MasakhaNER 2.0 | When it loads | Script-based dataset; newer `datasets` versions may refuse it. The pipeline logs and carries on. |
 | OPUS-100, FLORES, AfriBERTa corpus | When they load | As above |
