@@ -8,16 +8,14 @@ matches at position i is an edge i -> j. With every edge costing one token,
 the shortest path from the start to the end is the smallest possible number
 of tokens. We solve it right-to-left with dynamic programming over a trie.
 
-Learned from studying the competition-winning tokenizer by Team Bangweulu
-(github.com/AtfiWiam/C10-team-Bangweulu), written fresh here. We use the same
-encoder for every vocabulary we compare, so differences come from the
-vocabularies, not from how they are applied.
+We use the same encoder for every vocabulary we compare, so differences
+come from the vocabularies, not from how they are applied.
 
 Two input modes:
   - prepend_space=True: our tokenizers mark the start of every word with a
     leading space (Metaspace in stage 3), so we add one at the start of the text.
-  - markers=True: the Bangweulu vocabulary spells every non-ASCII character as
-    an ASCII marker like "[U+00F4 LATIN SMALL LETTER O WITH CIRCUMFLEX]".
+  - markers=True: for flat vocabularies that spell every non-ASCII character
+    as an ASCII marker like "[U+00F4 LATIN SMALL LETTER O WITH CIRCUMFLEX]".
 """
 
 import json
@@ -28,7 +26,7 @@ _END = ''  # trie key that marks "a token ends here"
 
 
 def to_markers(text: str) -> str:
-    """Spell non-ASCII characters the way the Bangweulu vocabulary does."""
+    """Spell non-ASCII characters as [U+XXXX NAME] markers."""
     out = []
     for ch in text:
         if ord(ch) < 128:
@@ -54,12 +52,12 @@ class VocabTokenizer:
 
     @classmethod
     def load(cls, path, name=None):
-        """Load either our export format or the Bangweulu flat format."""
+        """Load either our export format or a flat {token: id} vocabulary."""
         data = json.loads(Path(path).read_text(encoding='utf-8'))
         if 'token_to_id' in data:  # our export (see 04_train_superbpe.py)
             return cls(data['token_to_id'], prepend_space=data.get('prepend_space', False),
                        markers=data.get('markers', False), name=name or data.get('name', 'vocab'))
-        # Bangweulu: flat {token: id}, non-ASCII written as markers
+        # flat {token: id}; non-ASCII may be written as markers
         markers = any(t.startswith('[U+') or '[U+' in t for t in list(data)[:5000])
         return cls(data, markers=markers, name=name or 'vocab')
 

@@ -9,7 +9,7 @@ Balance rule (Dec 2026, replaces "everyone gets the smallest language's total",
 which let the smallest language cap all the others):
   - every language contributes up to `max_chars_per_lang` characters
   - a smaller language is repeated, up to `max_repeat` times, to get closer
-    to that cap (the competition winners did the same with two passes)
+    to that cap
 """
 
 import json

@@ -7,8 +7,6 @@ Stage 5: evaluation.
 many tokens each tokenizer needs. Compared:
   - BPE (ours, stage 3), applied with its own merge rules
   - SuperBPE (ours, stage 4)
-  - Team Bangweulu's competition-winning tokenizer (credited, downloaded
-    from their public repo; trained on other data and 30+ languages)
   - OpenAI's o200k tokenizer (used by GPT-4o), if tiktoken is installed:
     shows the "language tax" a big English-first AI model charges
 
@@ -26,7 +24,6 @@ import argparse
 import csv
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 import yaml
@@ -41,9 +38,6 @@ from superbpe.tokenizer.vocab_tokenizer import VocabTokenizer
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TOK_DIR = PROJECT_ROOT / 'outputs' / 'tokenizers'
 RESULTS = PROJECT_ROOT / 'outputs' / 'results'
-BANGWEULU_URL = ('https://raw.githubusercontent.com/AtfiWiam/C10-team-Bangweulu/'
-                 'main/superbpe_tokenizer/tokenizer.json')
-BANGWEULU_PATH = PROJECT_ROOT / 'outputs' / 'compare' / 'bangweulu_tokenizer.json'
 
 
 def load_counters():
@@ -63,15 +57,6 @@ def load_counters():
         counters['SuperBPE (ours)'] = sb.count
     else:
         print('No SuperBPE vocabulary yet (run stage 4). Skipping it.')
-
-    try:
-        if not BANGWEULU_PATH.exists():
-            BANGWEULU_PATH.parent.mkdir(parents=True, exist_ok=True)
-            urllib.request.urlretrieve(BANGWEULU_URL, BANGWEULU_PATH)
-        bw = VocabTokenizer.load(BANGWEULU_PATH, name='Bangweulu')
-        counters['Bangweulu (winner)'] = bw.count
-    except Exception as e:
-        print(f'Could not load the Bangweulu tokenizer: {e}')
 
     try:
         import tiktoken

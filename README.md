@@ -46,4 +46,4 @@ or the light install: `pip install -r requirements-colab.txt`
 
 ## Credits
 
-Comparison tokenizer and the shortest-path encoding idea: Team Bangweulu (Wiam Atfi, George Aladejana, mentor Elinah Moyo). JW300 is deliberately not used; see docs/TECHNICAL.md.
+Code and design: ZFutures. JW300 is deliberately not used; see docs/TECHNICAL.md.

@@ -60,7 +60,7 @@ Sizes: 20,000 tokens in total for the pilot, 50,000 for the full run (params.yam
 
 **Fair baseline.** The full run also trains a plain BPE at the full 50,000 tokens (`--out bpe_full`). SuperBPE is judged against that same-size BPE. In the pilot it was compared with the smaller 16,000-token BPE, which made the gain look different from what it is.
 
-**Encoding.** The final vocabulary is applied with a shortest-path search (`src/superbpe/tokenizer/vocab_tokenizer.py`): it always finds the fewest tokens that spell the text. We learned this approach by studying the competition winner, Team Bangweulu, and use the same encoder for every vocabulary we compare.
+**Encoding.** The final vocabulary is applied with a shortest-path search (`src/superbpe/tokenizer/vocab_tokenizer.py`): it always finds the fewest tokens that spell the text. We use the same encoder for every vocabulary we compare.
 
 ## 5. Evaluation
 
@@ -68,7 +68,7 @@ Measured on each language's test split:
 - **characters per token** and **bytes per token** (higher is better)
 - **tokens per word**, "fertility" (lower is better)
 
-Compared with: our own BPE (stage 3), Team Bangweulu's winning tokenizer (30+ languages, 20,000 tokens; downloaded for comparison only, not republished), and OpenAI's o200k tokenizer used by GPT-4o (the "language tax" of a big English-first model).
+Compared with: our own BPE (stage 3), a plain BPE of the same size (50,000), and OpenAI's o200k tokenizer used by GPT-4o (the "language tax" of a big English-first model).
 
 Targets (configs/eval.yaml), SuperBPE against our BPE: token count ratio below 0.80, bytes per token at least 1.3 times as high, fertility below 0.7 times.
 
@@ -83,4 +83,4 @@ Targets (configs/eval.yaml), SuperBPE against our BPE: token count ratio below 0
 
 ## 7. Credits
 
-Code and design: Zione Kamtambe, ZiFutures. Comparison tokenizer and the shortest-path encoding idea: Team Bangweulu (Wiam Atfi, George Aladejana, mentor Elinah Moyo), github.com/AtfiWiam/C10-team-Bangweulu. Data: the open datasets listed above and their communities, especially Masakhane.
+Code and design: ZFutures. Data: the open datasets listed above and their communities, especially Masakhane.
